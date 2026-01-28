@@ -64,24 +64,24 @@ async def discover_pois(lat: float, lon: float, radius: int = DISCOVERY_RADIUS, 
         If include_api_details=True: Tuple of (List of POIs, Dict with API details)
     """
     try:
-        logger.info(f"Function: discover_pois() called with lat={lat}, lon={lon}, radius={radius}m")
-        logger.debug("Building Overpass query...")
+        # logger.info(f"Function: discover_pois() called with lat={lat}, lon={lon}, radius={radius}m")
+        # logger.debug("Building Overpass query...")
         query = build_overpass_query(lat, lon, radius)
-        logger.debug(f"Query built, length: {len(query)} characters")
+        # logger.debug(f"Query built, length: {len(query)} characters")
         
         # Log the full Overpass query
-        logger.info("-" * 80)
-        logger.info("OVERPASS API REQUEST:")
-        logger.info(f"URL: {OVERPASS_API_URL}")
-        logger.info(f"Method: POST")
-        logger.info(f"Headers: Content-Type: text/plain")
-        logger.info("Query Body:")
-        logger.info("-" * 80)
+        # logger.info("-" * 80)
+        # logger.info("OVERPASS API REQUEST:")
+        # logger.info(f"URL: {OVERPASS_API_URL}")
+        # logger.info(f"Method: POST")
+        # logger.info(f"Headers: Content-Type: text/plain")
+        # logger.info("Query Body:")
+        # logger.info("-" * 80)
         # Log query with line numbers for readability
-        query_lines = query.strip().split('\n')
-        for i, line in enumerate(query_lines, 1):
-            logger.info(f"  {i:3d} | {line}")
-        logger.info("-" * 80)
+        # query_lines = query.strip().split('\n')
+        # for i, line in enumerate(query_lines, 1):
+        #     logger.info(f"  {i:3d} | {line}")
+        # logger.info("-" * 80)
         
         logger.info(f"Calling Overpass API: {OVERPASS_API_URL}")
         async with httpx.AsyncClient(timeout=30.0) as client:

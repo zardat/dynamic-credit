@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>GeoSmart Credit - Location Map</title>
+    <title>GeoSmart Credit Enablement</title>
     
     <!-- Leaflet CSS -->
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
@@ -18,196 +18,160 @@
         }
 
         body {
-            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            min-height: 100vh;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            padding: 20px;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: #f5f7fa;
+            color: #2d3748;
+            line-height: 1.6;
         }
 
         .container {
-            background: white;
-            border-radius: 16px;
-            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
-            width: 100%;
-            max-width: 1800px;
-            overflow: hidden;
-            display: flex;
-            flex-direction: column;
-            height: calc(100vh - 40px);
-        }
-
-        .main-content {
-            display: flex;
-            flex: 1;
-            overflow: hidden;
-        }
-
-        .map-section {
-            flex: 1;
-            display: flex;
-            flex-direction: column;
-            border-right: 2px solid #e9ecef;
-            min-width: 0; /* Allows flex item to shrink */
-        }
-
-        .content-section {
-            flex: 1;
-            display: flex;
-            flex-direction: column;
-            overflow-y: auto;
-            background: #f8f9fa;
-            min-width: 400px;
-            max-width: 600px;
+            max-width: 1600px;
+            margin: 0 auto;
+            padding: 20px;
         }
 
         .header {
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            background: linear-gradient(135deg, #1e3a8a 0%, #3b82f6 100%);
             color: white;
-            padding: 30px;
-            text-align: center;
+            padding: 30px 40px;
+            border-radius: 12px;
+            margin-bottom: 24px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
         }
 
         .header h1 {
-            font-size: 2rem;
-            margin-bottom: 10px;
+            font-size: 28px;
+            font-weight: 600;
+            margin-bottom: 8px;
         }
 
         .header p {
             opacity: 0.9;
-            font-size: 1rem;
+            font-size: 15px;
         }
 
-        .controls {
-            padding: 20px 30px;
-            background: #f8f9fa;
-            border-bottom: 1px solid #e9ecef;
+        .main-layout {
+            display: grid;
+            grid-template-columns: 1fr 420px;
+            gap: 24px;
+            margin-bottom: 24px;
+        }
+
+        .map-panel {
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+            overflow: hidden;
             display: flex;
             flex-direction: column;
-            gap: 15px;
         }
 
-        .controls-row {
+        .map-header {
+            padding: 20px 24px;
+            border-bottom: 1px solid #e5e7eb;
+            background: #fafafa;
+        }
+
+        .map-header h2 {
+            font-size: 18px;
+            font-weight: 600;
+            color: #1f2937;
+            margin-bottom: 12px;
+        }
+
+        .location-controls {
             display: flex;
-            justify-content: center;
-            gap: 15px;
+            gap: 12px;
             flex-wrap: wrap;
-            align-items: center;
-        }
-
-        .manual-input-group {
-            display: flex;
-            gap: 10px;
-            align-items: center;
-            flex-wrap: wrap;
-            padding: 10px;
-            background: white;
-            border-radius: 8px;
-            border: 1px solid #dee2e6;
-        }
-
-        .input-label {
-            font-size: 0.9rem;
-            font-weight: 500;
-            color: #495057;
-        }
-
-        .coord-input {
-            padding: 8px 12px;
-            border: 1px solid #ced4da;
-            border-radius: 6px;
-            font-size: 0.9rem;
-            width: 120px;
-            transition: border-color 0.3s;
-        }
-
-        .coord-input:focus {
-            outline: none;
-            border-color: #667eea;
-            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
-        }
-
-        .coord-input::placeholder {
-            color: #adb5bd;
-        }
-
-        .divider {
-            text-align: center;
-            color: #6c757d;
-            font-size: 0.85rem;
-            margin: 5px 0;
-            position: relative;
-        }
-
-        .divider::before,
-        .divider::after {
-            content: '';
-            position: absolute;
-            top: 50%;
-            width: 40%;
-            height: 1px;
-            background: #dee2e6;
-        }
-
-        .divider::before {
-            left: 0;
-        }
-
-        .divider::after {
-            right: 0;
         }
 
         .btn {
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            color: white;
+            padding: 10px 20px;
             border: none;
-            padding: 12px 30px;
-            font-size: 1rem;
-            font-weight: 600;
             border-radius: 8px;
+            font-size: 14px;
+            font-weight: 500;
             cursor: pointer;
-            transition: all 0.3s ease;
-            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+            transition: all 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
         }
 
-        .btn:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.6);
+        .btn-primary {
+            background: #3b82f6;
+            color: white;
         }
 
-        .btn:active {
-            transform: translateY(0);
+        .btn-primary:hover {
+            background: #2563eb;
+        }
+
+        .btn-secondary {
+            background: #6b7280;
+            color: white;
+        }
+
+        .btn-secondary:hover {
+            background: #4b5563;
         }
 
         .btn:disabled {
-            background: #ccc;
+            opacity: 0.5;
             cursor: not-allowed;
-            transform: none;
-            box-shadow: none;
         }
 
-        .status {
-            padding: 15px 30px;
-            background: #fff;
-            border-bottom: 1px solid #e9ecef;
-            font-size: 0.9rem;
-            color: #666;
+        .coord-inputs {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+        }
+
+        .coord-inputs input {
+            padding: 8px 12px;
+            border: 1px solid #d1d5db;
+            border-radius: 6px;
+            font-size: 13px;
+            width: 110px;
+        }
+
+        .coord-inputs input:focus {
+            outline: none;
+            border-color: #3b82f6;
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+        }
+
+        .map-container {
+            flex: 1;
+            min-height: 500px;
+            position: relative;
+        }
+
+        #map {
+            width: 100%;
+            height: 100%;
+        }
+
+        .status-bar {
+            padding: 12px 24px;
+            background: #f9fafb;
+            border-top: 1px solid #e5e7eb;
+            font-size: 13px;
+            color: #6b7280;
             display: flex;
             align-items: center;
-            gap: 10px;
+            gap: 8px;
         }
 
-        .status-icon {
-            width: 12px;
-            height: 12px;
+        .status-dot {
+            width: 8px;
+            height: 8px;
             border-radius: 50%;
-            background: #6c757d;
+            background: #9ca3af;
         }
 
-        .status-icon.active {
-            background: #28a745;
+        .status-dot.active {
+            background: #10b981;
             animation: pulse 2s infinite;
         }
 
@@ -216,102 +180,149 @@
             50% { opacity: 0.5; }
         }
 
-        .map-container {
-            flex: 1;
-            position: relative;
-            min-height: 0; /* Allows flex item to shrink */
-        }
-
-        #map {
-            width: 100%;
-            height: 100%;
-        }
-
-        .content-panel {
-            padding: 20px;
+        .sidebar {
             display: flex;
             flex-direction: column;
-            gap: 15px;
+            gap: 24px;
         }
 
-        .content-section-header {
+        .panel {
             background: white;
-            padding: 15px 20px;
-            border-bottom: 2px solid #e9ecef;
+            border-radius: 12px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+            overflow: hidden;
+        }
+
+        .panel-header {
+            padding: 20px 24px;
+            border-bottom: 1px solid #e5e7eb;
+            background: #fafafa;
+        }
+
+        .panel-header h2 {
+            font-size: 18px;
             font-weight: 600;
-            color: #495057;
-            font-size: 1.1rem;
+            color: #1f2937;
         }
 
-        .result-card {
-            background: white;
+        .panel-content {
+            padding: 24px;
+        }
+
+        .geofence-result {
+            padding: 16px;
             border-radius: 8px;
-            padding: 15px;
-            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
-            margin-bottom: 10px;
+            margin-bottom: 16px;
         }
 
-        .result-card h4 {
-            margin: 0 0 10px 0;
-            color: #667eea;
-            font-size: 1rem;
+        .geofence-result.inside {
+            background: #d1fae5;
+            border-left: 4px solid #10b981;
         }
 
-        .result-card-content {
-            font-size: 0.9rem;
-            color: #495057;
+        .geofence-result.outside {
+            background: #fef3c7;
+            border-left: 4px solid #f59e0b;
+        }
+
+        .result-title {
+            font-weight: 600;
+            font-size: 15px;
+            margin-bottom: 8px;
+            color: #1f2937;
+        }
+
+        .result-details {
+            font-size: 13px;
+            color: #6b7280;
             line-height: 1.6;
         }
 
-        .result-card-content pre {
-            background: #f8f9fa;
-            padding: 10px;
-            border-radius: 4px;
-            overflow-x: auto;
-            font-size: 0.85rem;
-            margin-top: 10px;
-        }
-
-        .log-section {
-            background: #1e1e1e;
-            color: #d4d4d4;
-            padding: 15px;
+        .poi-item {
+            padding: 12px;
+            background: #f9fafb;
             border-radius: 8px;
-            font-family: 'Courier New', monospace;
-            font-size: 0.8rem;
-            max-height: 300px;
-            overflow-y: auto;
-            margin-top: 10px;
+            margin-bottom: 8px;
+            border-left: 3px solid #3b82f6;
         }
 
-        .log-entry {
-            margin-bottom: 5px;
-            padding: 3px 0;
+        .poi-item.primary {
+            border-left-color: #10b981;
+            background: #ecfdf5;
         }
 
-        .log-entry.info {
-            color: #4ec9b0;
+        .poi-name {
+            font-weight: 600;
+            font-size: 14px;
+            color: #1f2937;
+            margin-bottom: 4px;
         }
 
-        .log-entry.warning {
-            color: #dcdcaa;
+        .poi-meta {
+            font-size: 12px;
+            color: #6b7280;
         }
 
-        .log-entry.error {
-            color: #f48771;
+        .metrics-form {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
         }
 
-        .log-entry.debug {
-            color: #9cdcfe;
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .form-group label {
+            font-size: 13px;
+            font-weight: 500;
+            color: #374151;
+        }
+
+        .form-group input,
+        .form-group select {
+            padding: 10px 12px;
+            border: 1px solid #d1d5db;
+            border-radius: 6px;
+            font-size: 14px;
+            transition: border-color 0.2s;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: #3b82f6;
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+
+        .btn-submit {
+            background: #10b981;
+            color: white;
+            padding: 12px;
+            font-weight: 500;
+            margin-top: 8px;
+        }
+
+        .btn-submit:hover {
+            background: #059669;
         }
 
         .error-message {
-            padding: 20px 30px;
-            background: #fff3cd;
-            border-left: 4px solid #ffc107;
-            color: #856404;
-            margin: 0 30px 20px;
-            border-radius: 4px;
+            padding: 12px 16px;
+            background: #fef2f2;
+            border-left: 4px solid #ef4444;
+            color: #991b1b;
+            border-radius: 6px;
+            margin-bottom: 16px;
+            font-size: 13px;
             display: none;
         }
 
@@ -319,188 +330,143 @@
             display: block;
         }
 
-        .location-info {
-            padding: 15px 30px;
-            background: #e7f3ff;
-            border-top: 1px solid #b3d9ff;
-            font-size: 0.9rem;
-            color: #004085;
-            display: none;
+        .empty-state {
+            text-align: center;
+            padding: 40px 20px;
+            color: #9ca3af;
         }
 
-        .location-info.show {
-            display: block;
+        .empty-state-icon {
+            font-size: 48px;
+            margin-bottom: 12px;
         }
 
-        .location-info strong {
-            margin-right: 10px;
+        .empty-state-text {
+            font-size: 14px;
         }
 
-        .geofence-results {
-            padding: 20px 30px;
-            background: #f8f9fa;
-            border-top: 2px solid #667eea;
-            max-height: 300px;
-            overflow-y: auto;
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+            margin-top: 16px;
         }
 
-        .results-header {
-            margin-bottom: 15px;
-        }
-
-        .results-header h3 {
-            color: #667eea;
-            font-size: 1.2rem;
-            margin: 0;
-        }
-
-        .results-content {
-            font-size: 0.9rem;
-        }
-
-        .geofence-status {
+        .stat-item {
             padding: 12px;
+            background: #f9fafb;
             border-radius: 8px;
-            margin-bottom: 15px;
+            text-align: center;
         }
 
-        .geofence-status.inside {
-            background: #d4edda;
-            border-left: 4px solid #28a745;
-            color: #155724;
-        }
-
-        .geofence-status.outside {
-            background: #fff3cd;
-            border-left: 4px solid #ffc107;
-            color: #856404;
-        }
-
-        .poi-list {
-            margin-top: 15px;
-        }
-
-        .poi-item {
-            padding: 10px;
-            background: white;
-            border-radius: 6px;
-            margin-bottom: 8px;
-            border-left: 3px solid #667eea;
-        }
-
-        .poi-item.primary {
-            border-left-color: #28a745;
-            background: #f0f9f4;
-        }
-
-        .poi-name {
+        .stat-value {
+            font-size: 24px;
             font-weight: 600;
-            color: #333;
-            margin-bottom: 5px;
+            color: #1f2937;
         }
 
-        .poi-details {
-            font-size: 0.85rem;
-            color: #666;
-        }
-
-        .loading-spinner {
-            display: inline-block;
-            width: 16px;
-            height: 16px;
-            border: 3px solid #f3f3f3;
-            border-top: 3px solid #667eea;
-            border-radius: 50%;
-            animation: spin 1s linear infinite;
-            margin-right: 8px;
-            vertical-align: middle;
-        }
-
-        @keyframes spin {
-            0% { transform: rotate(0deg); }
-            100% { transform: rotate(360deg); }
+        .stat-label {
+            font-size: 12px;
+            color: #6b7280;
+            margin-top: 4px;
         }
     </style>
 </head>
 <body>
     <div class="container">
         <div class="header">
-            <h1>📍 GeoSmart Credit Enablement</h1>
-            <p>Share your location to see an interactive map</p>
+            <h1>GeoSmart Credit Enablement</h1>
+            <p>Location-based credit decisioning system</p>
         </div>
 
-        <div class="controls">
-            <div class="controls-row">
-                <button id="getLocationBtn" class="btn">Get My Location</button>
-                <button id="clearMapBtn" class="btn" style="background: #6c757d;" disabled>Clear Map</button>
+        <div class="main-layout">
+            <!-- Map Panel -->
+            <div class="map-panel">
+                <div class="map-header">
+                    <h2>Location Analysis</h2>
+                    <div class="location-controls">
+                        <button id="getLocationBtn" class="btn btn-primary">📍 Get Location</button>
+                        <button id="clearMapBtn" class="btn btn-secondary" disabled>Clear</button>
+                        <div class="coord-inputs">
+                            <input type="number" id="manualLat" placeholder="Lat" step="any" min="-90" max="90">
+                            <input type="number" id="manualLon" placeholder="Lon" step="any" min="-180" max="180">
+                            <button id="useManualBtn" class="btn btn-primary" style="padding: 10px 16px;">Use</button>
+                        </div>
+                    </div>
+                </div>
+                <div class="map-container">
+                    <div id="map"></div>
+                </div>
+                <div class="status-bar">
+                    <span class="status-dot" id="statusIcon"></span>
+                    <span id="statusText">Ready to analyze location</span>
+                </div>
             </div>
-            
-            <div class="divider">OR</div>
-            
-            <div class="manual-input-group">
-                <span class="input-label">Manual Coordinates:</span>
-                <input type="number" id="manualLat" class="coord-input" placeholder="Latitude (e.g., 28.6139)" step="any" min="-90" max="90">
-                <input type="number" id="manualLon" class="coord-input" placeholder="Longitude (e.g., 77.2090)" step="any" min="-180" max="180">
-                <button id="useManualBtn" class="btn" style="background: #17a2b8; padding: 8px 20px; font-size: 0.9rem;">Use Manual Location</button>
-            </div>
-            <div style="text-align: center; font-size: 0.8rem; color: #6c757d; margin-top: -10px;">
-                💡 Tip: You can test with coordinates like 28.6139, 77.2090 (New Delhi) or any location
+
+            <!-- Sidebar -->
+            <div class="sidebar">
+                <!-- Geofence Results -->
+                <div class="panel">
+                    <div class="panel-header">
+                        <h2>Geofence Status</h2>
+                    </div>
+                    <div class="panel-content">
+                        <div id="geofenceResult" class="empty-state" style="display: block;">
+                            <div class="empty-state-icon">📍</div>
+                            <div class="empty-state-text">No analysis performed yet</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Customer Metrics -->
+                <div class="panel">
+                    <div class="panel-header">
+                        <h2>Customer Metrics</h2>
+                    </div>
+                    <div class="panel-content">
+                        <form class="metrics-form" id="customerMetricsForm">
+                            <div class="form-group">
+                                <label>Customer ID</label>
+                                <input type="text" id="customerId" placeholder="Enter customer ID" required>
+                            </div>
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label>Credit Score</label>
+                                    <input type="number" id="creditScore" placeholder="750" min="300" max="850" required>
+                                </div>
+                                <div class="form-group">
+                                    <label>Current Limit (₹)</label>
+                                    <input type="number" id="currentLimit" placeholder="150000" min="0" required>
+                                </div>
+                            </div>
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label>Current Spend (₹)</label>
+                                    <input type="number" id="currentSpend" placeholder="60000" min="0" required>
+                                </div>
+                                <div class="form-group">
+                                    <label>Utilization %</label>
+                                    <input type="number" id="utilization" placeholder="40" min="0" max="100" readonly>
+                                </div>
+                            </div>
+                            <button type="submit" class="btn btn-submit">Add Customer Metrics</button>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- Discovered POIs -->
+                <div class="panel" id="poiPanel" style="display: none;">
+                    <div class="panel-header">
+                        <h2>Nearby Locations</h2>
+                    </div>
+                    <div class="panel-content">
+                        <div id="poiList"></div>
+                    </div>
+                </div>
             </div>
         </div>
 
         <div class="error-message" id="errorMessage"></div>
-
-        <div class="status" id="status">
-            <span class="status-icon" id="statusIcon"></span>
-            <span id="statusText">Click "Get My Location" to start</span>
-        </div>
-
-        <div class="main-content">
-            <!-- Map Section -->
-            <div class="map-section">
-                <div class="map-container">
-                    <div id="map"></div>
-                </div>
-                <div class="location-info" id="locationInfo"></div>
-            </div>
-
-            <!-- Content Section -->
-            <div class="content-section">
-                <div class="content-section-header">
-                    📊 Analysis Results & Logs
-                </div>
-                <div class="content-panel">
-                    <div class="result-card" id="summaryCard" style="display: none;">
-                        <h4>📋 Summary</h4>
-                        <div class="result-card-content" id="summaryContent"></div>
-                    </div>
-
-                    <div class="result-card" id="geofenceCard" style="display: none;">
-                        <h4>🔍 Geofence Analysis</h4>
-                        <div class="result-card-content" id="geofenceContent"></div>
-                    </div>
-
-                    <div class="result-card" id="poiCard" style="display: none;">
-                        <h4>📍 Discovered POIs</h4>
-                        <div class="result-card-content" id="poiContent"></div>
-                    </div>
-
-                    <div class="result-card" id="rawDataCard" style="display: none;">
-                        <h4>📄 Complete Response Data</h4>
-                        <div class="result-card-content">
-                            <pre id="rawDataContent"></pre>
-                        </div>
-                    </div>
-
-                    <div class="result-card">
-                        <h4>📝 Execution Logs</h4>
-                        <div class="log-section" id="logSection">
-                            <div class="log-entry info">System initialized. Ready to process locations.</div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
     </div>
 
     <!-- Leaflet JS -->
@@ -511,10 +477,11 @@
     <script>
         let map = null;
         let marker = null;
-        let watchId = null;
+        let clickMarker = null;
         let geofenceLayers = [];
         const API_BASE_URL = window.location.origin;
 
+        // DOM Elements
         const getLocationBtn = document.getElementById('getLocationBtn');
         const clearMapBtn = document.getElementById('clearMapBtn');
         const useManualBtn = document.getElementById('useManualBtn');
@@ -523,60 +490,110 @@
         const statusText = document.getElementById('statusText');
         const statusIcon = document.getElementById('statusIcon');
         const errorMessage = document.getElementById('errorMessage');
-        const locationInfo = document.getElementById('locationInfo');
-        const logSection = document.getElementById('logSection');
-        const summaryCard = document.getElementById('summaryCard');
-        const summaryContent = document.getElementById('summaryContent');
-        const geofenceCard = document.getElementById('geofenceCard');
-        const geofenceContent = document.getElementById('geofenceContent');
-        const poiCard = document.getElementById('poiCard');
-        const poiContent = document.getElementById('poiContent');
-        const rawDataCard = document.getElementById('rawDataCard');
-        const rawDataContent = document.getElementById('rawDataContent');
+        const geofenceResult = document.getElementById('geofenceResult');
+        const poiPanel = document.getElementById('poiPanel');
+        const poiList = document.getElementById('poiList');
+        const customerMetricsForm = document.getElementById('customerMetricsForm');
+        const currentSpendInput = document.getElementById('currentSpend');
+        const currentLimitInput = document.getElementById('currentLimit');
+        const utilizationInput = document.getElementById('utilization');
 
-        // Logging functions
-        function addLog(message, type = 'info') {
-            const logEntry = document.createElement('div');
-            logEntry.className = `log-entry ${type}`;
-            const timestamp = new Date().toLocaleTimeString();
-            logEntry.textContent = `[${timestamp}] ${message}`;
-            logSection.appendChild(logEntry);
-            logSection.scrollTop = logSection.scrollHeight;
-        }
-
-        function clearLogs() {
-            logSection.innerHTML = '<div class="log-entry info">Logs cleared. Ready for new analysis.</div>';
-        }
-
-        // Initialize map (centered on a default location)
+        // Initialize map
         function initMap(lat = 28.6139, lng = 77.2090) {
             if (map) {
                 map.remove();
             }
-
             map = L.map('map').setView([lat, lng], 13);
-
-            // Add OpenStreetMap tiles
             L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-                attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
+                attribution: '© OpenStreetMap contributors',
                 maxZoom: 19
             }).addTo(map);
+            
+            // Add click handler to map
+            map.on('click', function(e) {
+                const lat = e.latlng.lat;
+                const lng = e.latlng.lng;
+                
+                // Update input fields
+                manualLatInput.value = lat.toFixed(6);
+                manualLonInput.value = lng.toFixed(6);
+                
+                // Remove previous click marker if exists
+                if (clickMarker) {
+                    map.removeLayer(clickMarker);
+                }
+                
+                // Add new click marker (blue to distinguish from user location marker)
+                clickMarker = L.marker([lat, lng], {
+                    icon: L.icon({
+                        iconUrl: 'https://raw.githubusercontent.com/pointhi/leaflet-color-markers/master/img/marker-icon-2x-blue.png',
+                        shadowUrl: 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/images/marker-shadow.png',
+                        iconSize: [25, 41],
+                        iconAnchor: [12, 41],
+                        popupAnchor: [1, -34],
+                        shadowSize: [41, 41]
+                    })
+                }).addTo(map);
+                
+                clickMarker.bindPopup(`
+                    <b>Selected Location</b><br>
+                    ${lat.toFixed(6)}, ${lng.toFixed(6)}<br>
+                    <small>Click "Use" button to analyze</small>
+                `).openPopup();
+                
+                // Update status
+                statusText.textContent = `Location selected: ${lat.toFixed(4)}, ${lng.toFixed(4)}`;
+                statusIcon.classList.remove('active');
+                
+                // Enable clear button
+                clearMapBtn.disabled = false;
+                
+                console.log('Map clicked - coordinates selected:', { lat, lng });
+            });
         }
 
-        // Initialize map on page load
         initMap();
 
-        // Get user's current location
+        // Calculate utilization
+        function updateUtilization() {
+            const spend = parseFloat(currentSpendInput.value) || 0;
+            const limit = parseFloat(currentLimitInput.value) || 0;
+            if (limit > 0) {
+                utilizationInput.value = ((spend / limit) * 100).toFixed(1);
+            } else {
+                utilizationInput.value = '';
+            }
+        }
+
+        currentSpendInput.addEventListener('input', updateUtilization);
+        currentLimitInput.addEventListener('input', updateUtilization);
+
+        // Customer metrics form
+        customerMetricsForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const data = {
+                customerId: document.getElementById('customerId').value,
+                creditScore: parseInt(document.getElementById('creditScore').value),
+                currentLimit: parseFloat(document.getElementById('currentLimit').value),
+                currentSpend: parseFloat(document.getElementById('currentSpend').value),
+                utilization: parseFloat(utilizationInput.value)
+            };
+            console.log('Customer metrics submitted:', data);
+            // TODO: Link to backend later
+            alert('Customer metrics saved (to be linked to backend)');
+        });
+
+        // Get location
         function getLocation() {
             if (!navigator.geolocation) {
                 showError('Geolocation is not supported by your browser.');
                 return;
             }
 
-            // Update UI
             getLocationBtn.disabled = true;
-            getLocationBtn.textContent = 'Getting Location...';
+            getLocationBtn.textContent = 'Getting...';
             statusText.textContent = 'Requesting location access...';
+            statusIcon.classList.remove('active');
             hideError();
 
             navigator.geolocation.getCurrentPosition(
@@ -585,545 +602,71 @@
                     const lng = position.coords.longitude;
                     const accuracy = position.coords.accuracy;
 
-                    // Update map
-                    if (map) {
-                        map.setView([lat, lng], 15);
-                    } else {
-                        initMap(lat, lng);
-                    }
-
-                    // Remove existing marker if any
-                    if (marker) {
-                        map.removeLayer(marker);
-                    }
-
-                    // Add marker for user's location
-                    marker = L.marker([lat, lng], {
-                        icon: L.icon({
-                            iconUrl: 'https://raw.githubusercontent.com/pointhi/leaflet-color-markers/master/img/marker-icon-2x-red.png',
-                            shadowUrl: 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/images/marker-shadow.png',
-                            iconSize: [25, 41],
-                            iconAnchor: [12, 41],
-                            popupAnchor: [1, -34],
-                            shadowSize: [41, 41]
-                        })
-                    }).addTo(map);
-
-                    // Add popup with coordinates
-                    marker.bindPopup(`
-                        <b>Your Location</b><br>
-                        Latitude: ${lat.toFixed(6)}<br>
-                        Longitude: ${lng.toFixed(6)}<br>
-                        Accuracy: ±${Math.round(accuracy)}m
-                    `).openPopup();
-
-                    // Add circle to show accuracy
-                    const accuracyCircle = L.circle([lat, lng], {
-                        radius: accuracy,
-                        color: '#3388ff',
-                        fillColor: '#3388ff',
-                        fillOpacity: 0.2
-                    }).addTo(map);
-
-                    // Update status
-                    statusText.textContent = 'Location found!';
+                    updateMap(lat, lng);
+                    statusText.textContent = `Location: ${lat.toFixed(4)}, ${lng.toFixed(4)}`;
                     statusIcon.classList.add('active');
-
-                    // Show location info
-                    locationInfo.innerHTML = `
-                        <strong>📍 Location:</strong> 
-                        Lat: ${lat.toFixed(6)}, Lng: ${lng.toFixed(6)} | 
-                        <strong>Accuracy:</strong> ±${Math.round(accuracy)}m
-                    `;
-                    locationInfo.classList.add('show');
-
-                    // Enable clear button
                     clearMapBtn.disabled = false;
-
-                    // Reset button
                     getLocationBtn.disabled = false;
-                    getLocationBtn.textContent = 'Get My Location';
+                    getLocationBtn.textContent = '📍 Get Location';
 
-                    // Call geofencing API
                     evaluateGeofence(lat, lng);
                 },
                 (error) => {
                     let errorMsg = 'Unable to retrieve your location.';
-                    
                     switch(error.code) {
                         case error.PERMISSION_DENIED:
-                            errorMsg = 'Location access denied. Please allow location access and try again.';
+                            errorMsg = 'Location access denied. Please allow location access.';
                             break;
                         case error.POSITION_UNAVAILABLE:
                             errorMsg = 'Location information is unavailable.';
                             break;
                         case error.TIMEOUT:
-                            errorMsg = 'Location request timed out. Please try again.';
+                            errorMsg = 'Location request timed out.';
                             break;
                     }
-
                     showError(errorMsg);
                     statusText.textContent = 'Location access failed';
-                    statusIcon.classList.remove('active');
-
-                    // Reset button
                     getLocationBtn.disabled = false;
-                    getLocationBtn.textContent = 'Get My Location';
+                    getLocationBtn.textContent = '📍 Get Location';
                 },
-                {
-                    enableHighAccuracy: true,
-                    timeout: 10000,
-                    maximumAge: 0
-                }
+                { enableHighAccuracy: true, timeout: 10000, maximumAge: 0 }
             );
         }
 
-        // Show error message
-        function showError(message) {
-            errorMessage.textContent = message;
-            errorMessage.classList.add('show');
-        }
-
-        // Hide error message
-        function hideError() {
-            errorMessage.classList.remove('show');
-        }
-
-        // Evaluate geofence via API
-        async function evaluateGeofence(lat, lng) {
-            statusText.innerHTML = '<span class="loading-spinner"></span>Analyzing geofences...';
-            clearLogs();
-            addLog('Starting geofence evaluation...', 'info');
-            addLog(`User location: ${lat.toFixed(6)}, ${lng.toFixed(6)}`, 'info');
-
-            // Clear previous geofence layers
-            geofenceLayers.forEach(layer => {
-                if (map.hasLayer(layer)) {
-                    map.removeLayer(layer);
-                }
-            });
-            geofenceLayers = [];
-
-            // Hide result cards
-            summaryCard.style.display = 'none';
-            geofenceCard.style.display = 'none';
-            poiCard.style.display = 'none';
-            rawDataCard.style.display = 'none';
-
-            try {
-                // Prepare request data
-                const requestData = {
-                    lat: lat,
-                    lon: lng,
-                    discovery_radius: 1000
-                };
-
-                // Log to browser console
-                console.log('='.repeat(80));
-                console.log('🌐 API REQUEST TO BACKEND');
-                console.log('='.repeat(80));
-                console.log('URL:', `${API_BASE_URL}/api/geofence/evaluate`);
-                console.log('Method:', 'POST');
-                console.log('Headers:', {
-                    'Content-Type': 'application/json'
-                });
-                console.log('Request Body:', requestData);
-                console.log('='.repeat(80));
-
-                addLog('Calling API: /api/geofence/evaluate', 'debug');
-                addLog(`Request payload: {lat: ${lat}, lon: ${lng}, discovery_radius: 1000}`, 'debug');
-
-                const response = await fetch(`${API_BASE_URL}/api/geofence/evaluate`, {
-                    method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json',
-                    },
-                    body: JSON.stringify(requestData)
-                });
-
-                // Log response status
-                console.log('📥 API RESPONSE RECEIVED');
-                console.log('='.repeat(80));
-                console.log('Status:', response.status, response.statusText);
-                console.log('Headers:', Object.fromEntries(response.headers.entries()));
-                console.log('='.repeat(80));
-
-                addLog(`API Response status: ${response.status}`, response.ok ? 'info' : 'error');
-
-                if (!response.ok) {
-                    throw new Error(`API error: ${response.status}`);
-                }
-
-                const result = await response.json();
-                
-                // Log full response to browser console
-                console.log('📦 API RESPONSE DATA (Parsed JSON)');
-                console.log('='.repeat(80));
-                console.log('Full Response Object:', result);
-                console.log('='.repeat(80));
-                console.log('Response Summary:');
-                console.log('  - User Location:', result.user_location);
-                console.log('  - POIs Discovered:', result.pois_discovered || 0);
-                console.log('  - Geofences Constructed:', result.geofences_constructed || 0);
-                console.log('  - Inside Geofence:', result.inside_geofence);
-                console.log('  - Matched Geofences:', result.matched_geofences_count || 0);
-                console.log('  - Primary Match:', result.primary_match);
-                console.log('  - Message:', result.message);
-                if (result.processed_pois && result.processed_pois.length > 0) {
-                    console.log('  - Processed POIs:', result.processed_pois);
-                }
-                if (result.geofence_boundaries && result.geofence_boundaries.length > 0) {
-                    console.log('  - Geofence Boundaries:', result.geofence_boundaries);
-                }
-                
-                // Log Overpass API details if available
-                if (result.overpass_api_details) {
-                    console.log('='.repeat(80));
-                    console.log('🌍 OVERPASS API DETAILS');
-                    console.log('='.repeat(80));
-                    console.log('REQUEST:');
-                    console.log('  URL:', result.overpass_api_details.request.url);
-                    console.log('  Method:', result.overpass_api_details.request.method);
-                    console.log('  Headers:', result.overpass_api_details.request.headers);
-                    console.log('  Query Length:', result.overpass_api_details.request.query_length, 'characters');
-                    console.log('  Query:');
-                    const queryLines = result.overpass_api_details.request.query.split('\n');
-                    queryLines.forEach((line, i) => {
-                        console.log(`    ${(i + 1).toString().padStart(3)} | ${line}`);
-                    });
-                    console.log('='.repeat(80));
-                    console.log('RESPONSE:');
-                    console.log('  Status Code:', result.overpass_api_details.response.status_code);
-                    console.log('  Headers:', result.overpass_api_details.response.headers);
-                    console.log('  Raw Response Length:', result.overpass_api_details.response.raw_response_length, 'characters');
-                    console.log('  Parsed Elements Count:', result.overpass_api_details.response.parsed_elements_count);
-                    console.log('  Raw Response Preview:', result.overpass_api_details.response.raw_response_preview);
-                    if (result.overpass_api_details.response.sample_elements.length > 0) {
-                        console.log('  Sample Elements (first 3):', result.overpass_api_details.response.sample_elements);
-                    }
-                    console.log('='.repeat(80));
-                }
-                
-                console.log('='.repeat(80));
-                
-                addLog('API response received successfully', 'info');
-                addLog(`POIs discovered: ${result.pois_discovered || 0}`, 'info');
-                addLog(`Geofences constructed: ${result.geofences_constructed || 0}`, 'info');
-
-                // Display results
-                displayGeofenceResults(result, lat, lng);
-                
-                statusText.textContent = result.inside 
-                    ? `Inside geofence: ${result.primary_match?.poi_name || 'Multiple matches'}`
-                    : 'Not inside any geofence';
-
-                addLog('Geofence evaluation completed', 'info');
-
-            } catch (error) {
-                console.error('='.repeat(80));
-                console.error('❌ API ERROR');
-                console.error('='.repeat(80));
-                console.error('Error:', error);
-                console.error('Error Message:', error.message);
-                console.error('Error Stack:', error.stack);
-                console.error('='.repeat(80));
-                
-                addLog(`Error: ${error.message}`, 'error');
-                statusText.textContent = 'Geofence analysis failed';
-                showError(`Geofence analysis error: ${error.message}`);
-            }
-        }
-
-        // Display geofence results
-        function displayGeofenceResults(result, userLat, userLng) {
-            addLog('Displaying results in UI...', 'info');
-
-            // Draw geofences on map
-            if (result.geofence_boundaries && result.geofence_boundaries.length > 0) {
-                addLog(`Drawing ${result.geofence_boundaries.length} geofences on map...`, 'info');
-                drawGeofencesOnMap(result.geofence_boundaries);
-            }
-
-            // 1. Summary Card
-            let summaryHtml = `
-                <div><strong>User Location:</strong> ${userLat.toFixed(6)}, ${userLng.toFixed(6)}</div>
-                <div style="margin-top: 10px;"><strong>Status:</strong> 
-                    <span style="color: ${result.inside ? '#28a745' : '#ffc107'}; font-weight: 600;">
-                        ${result.inside ? '✅ Inside Geofence' : '❌ Not Inside Any Geofence'}
-                    </span>
-                </div>
-                <div style="margin-top: 10px;">
-                    <strong>Statistics:</strong><br>
-                    • POIs Discovered: <strong>${result.pois_discovered || 0}</strong><br>
-                    • Geofences Constructed: <strong>${result.geofences_constructed || 0}</strong><br>
-                    • Matches Found: <strong>${result.matched_geofences_count || 0}</strong>
-                </div>
-                ${result.message ? `<div style="margin-top: 10px; padding: 8px; background: #e7f3ff; border-radius: 4px;"><strong>Message:</strong> ${result.message}</div>` : ''}
-            `;
-            summaryContent.innerHTML = summaryHtml;
-            summaryCard.style.display = 'block';
-
-            // 2. Geofence Analysis Card
-            let geofenceHtml = '';
-            if (result.primary_match) {
-                const match = result.primary_match;
-                geofenceHtml += `
-                    <div style="padding: 12px; background: #d4edda; border-left: 4px solid #28a745; border-radius: 4px; margin-bottom: 10px;">
-                        <div style="font-weight: 600; margin-bottom: 5px;">🎯 Primary Match</div>
-                        <div><strong>Name:</strong> ${match.poi_name}</div>
-                        <div><strong>Type:</strong> ${match.poi_type}</div>
-                        <div><strong>Geofence Type:</strong> ${match.geofence_type}</div>
-                        ${match.buffer_meters ? `<div><strong>Buffer:</strong> ${match.buffer_meters}m</div>` : ''}
-                        ${match.distance_meters ? `<div><strong>Distance:</strong> ${Math.round(match.distance_meters)}m</div>` : ''}
-                    </div>
-                `;
-            } else {
-                geofenceHtml += '<div style="color: #856404;">No geofence match found.</div>';
-            }
-            geofenceContent.innerHTML = geofenceHtml;
-            geofenceCard.style.display = 'block';
-
-            // 3. POI List Card
-            let poiHtml = '';
-            if (result.processed_pois && result.processed_pois.length > 0) {
-                result.processed_pois.forEach((poi, index) => {
-                    const isPrimary = result.primary_match && poi.id === result.primary_match.poi_id;
-                    poiHtml += `
-                        <div style="padding: 10px; margin-bottom: 8px; background: ${isPrimary ? '#f0f9f4' : 'white'}; border-left: 3px solid ${isPrimary ? '#28a745' : '#667eea'}; border-radius: 4px;">
-                            <div style="font-weight: 600; margin-bottom: 5px;">
-                                ${getPoiIcon(poi.type)} ${poi.name} ${isPrimary ? '<span style="color: #28a745;">(Primary)</span>' : ''}
-                            </div>
-                            <div style="font-size: 0.85rem; color: #666;">
-                                Type: ${poi.type} | Geofence: ${poi.geofence_type} | Distance: ${Math.round(poi.distance_meters)}m
-                            </div>
-                        </div>
-                    `;
-                });
-            } else {
-                poiHtml = '<div style="color: #856404;">No POIs discovered in the area.</div>';
-            }
-            poiContent.innerHTML = poiHtml;
-            poiCard.style.display = 'block';
-
-            // 4. Raw Data Card
-            rawDataContent.textContent = JSON.stringify(result, null, 2);
-            rawDataCard.style.display = 'block';
-
-            addLog('Results displayed successfully', 'info');
-
-            // Note: We can't easily visualize the geofences on the map without converting
-            // the projected geometries back to lat/lon, which would require additional
-            // backend support. For now, we show the results in the panel.
-        }
-
-        // Get icon for POI type
-        function getPoiIcon(type) {
-            const icons = {
-                'hotel': '🏨',
-                'airport': '✈️',
-                'mall': '🛍️'
-            };
-            return icons[type] || '📍';
-        }
-
-        // Draw geofences on the map
-        function drawGeofencesOnMap(geofenceBoundaries) {
-            // Clear previous geofence layers
-            geofenceLayers.forEach(layer => {
-                if (map.hasLayer(layer)) {
-                    map.removeLayer(layer);
-                }
-            });
-            geofenceLayers = [];
-
-            // Color scheme for different POI types
-            const poiColors = {
-                'hotel': { color: '#ff6b6b', fillColor: '#ff6b6b', fillOpacity: 0.2 },
-                'airport': { color: '#4ecdc4', fillColor: '#4ecdc4', fillOpacity: 0.2 },
-                'mall': { color: '#95e1d3', fillColor: '#95e1d3', fillOpacity: 0.2 }
-            };
-
-            // Primary match gets highlighted
-            const primaryColor = { color: '#28a745', fillColor: '#28a745', fillOpacity: 0.3, weight: 3 };
-
-            geofenceBoundaries.forEach(boundary => {
-                const boundaryData = boundary.boundary;
-                const poiType = boundary.poi_type;
-                const isPrimary = boundary.is_primary;
-
-                // Get color based on POI type
-                let style = poiColors[poiType] || { color: '#999', fillColor: '#999', fillOpacity: 0.2 };
-                
-                // Override with primary color if it's the primary match
-                if (isPrimary) {
-                    style = primaryColor;
-                }
-
-                if (boundaryData.type === 'polygon' && boundaryData.coordinates) {
-                    // Draw polygon geofence
-                    boundaryData.coordinates.forEach(ring => {
-                        // Convert [lat, lon] to Leaflet format
-                        const latLngs = ring.map(coord => [coord[0], coord[1]]);
-                        
-                        const polygon = L.polygon(latLngs, {
-                            ...style,
-                            popup: `<b>${boundary.poi_name}</b><br>Type: ${boundary.poi_type}<br>Geofence: ${boundary.geofence_type}${isPrimary ? '<br><strong>Primary Match</strong>' : ''}`
-                        }).addTo(map);
-
-                        geofenceLayers.push(polygon);
-                    });
-                } else if (boundaryData.type === 'point' && boundaryData.coordinates) {
-                    // For point-based geofences (like hotel buffers), draw a circle
-                    // Note: The actual buffer polygon should be in the polygon case above
-                    // This is a fallback for point-only geometries
-                    const point = boundaryData.coordinates[0];
-                    const center = boundary.center || { lat: point[0], lon: point[1] };
-                    
-                    // Use 50m radius for hotel buffers (matching the policy)
-                    const radius = 50; // meters
-                    
-                    const circle = L.circle([center.lat, center.lon], {
-                        radius: radius,
-                        ...style,
-                        popup: `<b>${boundary.poi_name}</b><br>Type: ${boundary.poi_type}<br>Geofence: ${boundary.geofence_type} (${radius}m buffer)${isPrimary ? '<br><strong>Primary Match</strong>' : ''}`
-                    }).addTo(map);
-
-                    geofenceLayers.push(circle);
-                }
-
-                // Add POI marker at center
-                if (boundary.center) {
-                    const poiIcon = L.icon({
-                        iconUrl: getPoiIconUrl(boundary.poi_type),
-                        iconSize: [25, 41],
-                        iconAnchor: [12, 41],
-                        popupAnchor: [1, -34]
-                    });
-
-                    const poiMarker = L.marker(
-                        [boundary.center.lat, boundary.center.lon],
-                        { icon: poiIcon }
-                    ).addTo(map);
-
-                    poiMarker.bindPopup(`
-                        <b>${boundary.poi_name}</b><br>
-                        Type: ${boundary.poi_type}<br>
-                        Geofence: ${boundary.geofence_type}
-                        ${isPrimary ? '<br><strong style="color: #28a745;">✓ Primary Match</strong>' : ''}
-                    `);
-
-                    geofenceLayers.push(poiMarker);
-                }
-            });
-
-            // Fit map to show all geofences
-            if (geofenceLayers.length > 0) {
-                const group = new L.featureGroup(geofenceLayers);
-                map.fitBounds(group.getBounds().pad(0.1));
-            }
-        }
-
-        // Get marker icon URL for POI type
-        function getPoiIconUrl(type) {
-            // Using default Leaflet markers with different colors
-            const colors = {
-                'hotel': 'red',
-                'airport': 'blue',
-                'mall': 'green'
-            };
-            const color = colors[type] || 'gray';
-            return `https://raw.githubusercontent.com/pointhi/leaflet-color-markers/master/img/marker-icon-2x-${color}.png`;
-        }
-
-        // Clear map
-        function clearMap() {
-            if (marker) {
-                map.removeLayer(marker);
-                marker = null;
-            }
-
-            // Remove all geofence layers
-            geofenceLayers.forEach(layer => {
-                if (map.hasLayer(layer)) {
-                    map.removeLayer(layer);
-                }
-            });
-            geofenceLayers = [];
-
-            // Remove all circles and polygons (but keep user accuracy circle logic)
-            map.eachLayer((layer) => {
-                // Remove polygons and circles that aren't the user accuracy circle
-                if (layer instanceof L.Polygon) {
-                    map.removeLayer(layer);
-                } else if (layer instanceof L.Circle) {
-                    // Only remove if it's not the blue accuracy circle
-                    if (layer.options.fillColor !== '#3388ff') {
-                        map.removeLayer(layer);
-                    }
-                }
-            });
-
-            // Reset to default view
-            map.setView([28.6139, 77.2090], 13);
-
-            // Clear manual inputs
-            manualLatInput.value = '';
-            manualLonInput.value = '';
-
-            // Clear UI cards
-            summaryCard.style.display = 'none';
-            geofenceCard.style.display = 'none';
-            poiCard.style.display = 'none';
-            rawDataCard.style.display = 'none';
-
-            // Update UI
-            statusText.textContent = 'Map cleared. Click "Get My Location" to start';
-            statusIcon.classList.remove('active');
-            locationInfo.classList.remove('show');
-            clearMapBtn.disabled = true;
-            hideError();
-            clearLogs();
-        }
-
-        // Use manual coordinates
+        // Use manual location
         function useManualLocation() {
             const lat = parseFloat(manualLatInput.value);
             const lon = parseFloat(manualLonInput.value);
 
-            // Validate inputs
             if (isNaN(lat) || isNaN(lon)) {
-                showError('Please enter valid latitude and longitude values.');
+                showError('Please enter valid coordinates.');
                 return;
             }
-
-            if (lat < -90 || lat > 90) {
-                showError('Latitude must be between -90 and 90.');
-                return;
-            }
-
-            if (lon < -180 || lon > 180) {
-                showError('Longitude must be between -180 and 180.');
+            if (lat < -90 || lat > 90 || lon < -180 || lon > 180) {
+                showError('Invalid coordinate range.');
                 return;
             }
 
             hideError();
-            statusText.textContent = 'Using manual coordinates...';
-            statusIcon.classList.remove('active');
+            updateMap(lat, lon);
+            statusText.textContent = `Manual location: ${lat.toFixed(4)}, ${lon.toFixed(4)}`;
+            statusIcon.classList.add('active');
+            clearMapBtn.disabled = false;
+            evaluateGeofence(lat, lon);
+        }
 
-            // Update map
-            if (map) {
-                map.setView([lat, lon], 15);
-            } else {
-                initMap(lat, lon);
+        // Update map
+        function updateMap(lat, lng) {
+            map.setView([lat, lng], 15);
+            // Remove click marker when user location is set (to avoid confusion)
+            if (clickMarker) {
+                map.removeLayer(clickMarker);
+                clickMarker = null;
             }
-
-            // Remove existing marker if any
             if (marker) {
                 map.removeLayer(marker);
             }
-
-            // Add marker for manual location
-            marker = L.marker([lat, lon], {
+            marker = L.marker([lat, lng], {
                 icon: L.icon({
                     iconUrl: 'https://raw.githubusercontent.com/pointhi/leaflet-color-markers/master/img/marker-icon-2x-red.png',
                     shadowUrl: 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/images/marker-shadow.png',
@@ -1133,50 +676,212 @@
                     shadowSize: [41, 41]
                 })
             }).addTo(map);
+            marker.bindPopup(`<b>Location</b><br>${lat.toFixed(6)}, ${lng.toFixed(6)}`).openPopup();
+        }
 
-            // Add popup with coordinates
-            marker.bindPopup(`
-                <b>Manual Location</b><br>
-                Latitude: ${lat.toFixed(6)}<br>
-                Longitude: ${lon.toFixed(6)}
-            `).openPopup();
+        // Evaluate geofence
+        async function evaluateGeofence(lat, lng) {
+            statusText.textContent = 'Analyzing geofences...';
+            
+            // Clear previous geofences
+            geofenceLayers.forEach(layer => {
+                if (map.hasLayer(layer)) {
+                    map.removeLayer(layer);
+                }
+            });
+            geofenceLayers = [];
 
-            // Update status
-            statusText.textContent = 'Manual location set!';
-            statusIcon.classList.add('active');
+            // Log to console (for debugging)
+            console.log('='.repeat(80));
+            console.log('🌐 API REQUEST: /api/geofence/evaluate');
+            console.log('Request:', { lat, lon: lng, discovery_radius: 1000 });
 
-            // Show location info
-            locationInfo.innerHTML = `
-                <strong>📍 Manual Location:</strong> 
-                Lat: ${lat.toFixed(6)}, Lng: ${lon.toFixed(6)}
-            `;
-            locationInfo.classList.add('show');
+            try {
+                const response = await fetch(`${API_BASE_URL}/api/geofence/evaluate`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ lat, lon: lng, discovery_radius: 1000 })
+                });
 
-            // Enable clear button
-            clearMapBtn.disabled = false;
+                console.log('Response status:', response.status);
+                const result = await response.json();
+                console.log('API Response:', result);
 
-            // Call geofencing API
-            evaluateGeofence(lat, lon);
+                // Log Overpass details if available
+                if (result.overpass_api_details) {
+                    console.log('🌍 OVERPASS API DETAILS:', result.overpass_api_details);
+                }
+
+                displayResults(result);
+                drawGeofences(result.geofence_boundaries || []);
+                
+                statusText.textContent = result.inside_geofence 
+                    ? `Inside geofence: ${result.primary_match?.poi_name || 'Match found'}`
+                    : 'Not inside any geofence';
+
+            } catch (error) {
+                console.error('Geofence evaluation error:', error);
+                showError(`Analysis failed: ${error.message}`);
+                statusText.textContent = 'Analysis failed';
+            }
+        }
+
+        // Display results
+        function displayResults(result) {
+            // Geofence result
+            if (result.inside_geofence && result.primary_match) {
+                const match = result.primary_match;
+                geofenceResult.className = 'geofence-result inside';
+                geofenceResult.style.display = 'block';
+                geofenceResult.innerHTML = `
+                    <div class="result-title">✅ Inside Geofence</div>
+                    <div class="result-details">
+                        <strong>${match.poi_name}</strong><br>
+                        Type: ${match.poi_type} | Geofence: ${match.geofence_type}
+                        ${match.buffer_meters ? ` | Buffer: ${match.buffer_meters}m` : ''}
+                    </div>
+                    <div class="stats-grid" style="margin-top: 12px;">
+                        <div class="stat-item">
+                            <div class="stat-value">${result.pois_discovered || 0}</div>
+                            <div class="stat-label">POIs Found</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-value">${result.geofences_constructed || 0}</div>
+                            <div class="stat-label">Geofences</div>
+                        </div>
+                    </div>
+                `;
+            } else {
+                geofenceResult.className = 'geofence-result outside';
+                geofenceResult.style.display = 'block';
+                geofenceResult.innerHTML = `
+                    <div class="result-title">❌ Not Inside Geofence</div>
+                    <div class="result-details">No matching geofence found at this location.</div>
+                    <div class="stats-grid" style="margin-top: 12px;">
+                        <div class="stat-item">
+                            <div class="stat-value">${result.pois_discovered || 0}</div>
+                            <div class="stat-label">POIs Found</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-value">${result.geofences_constructed || 0}</div>
+                            <div class="stat-label">Geofences</div>
+                        </div>
+                    </div>
+                `;
+            }
+
+            // POI list
+            if (result.processed_pois && result.processed_pois.length > 0) {
+                poiPanel.style.display = 'block';
+                poiList.innerHTML = result.processed_pois.map(poi => {
+                    const isPrimary = result.primary_match && poi.id === result.primary_match.poi_id;
+                    const icon = poi.type === 'hotel' ? '🏨' : poi.type === 'airport' ? '✈️' : '🛍️';
+                    return `
+                        <div class="poi-item ${isPrimary ? 'primary' : ''}">
+                            <div class="poi-name">${icon} ${poi.name}</div>
+                            <div class="poi-meta">${poi.type} • ${Math.round(poi.distance_meters)}m away</div>
+                        </div>
+                    `;
+                }).join('');
+            } else {
+                poiPanel.style.display = 'none';
+            }
+        }
+
+        // Draw geofences on map
+        function drawGeofences(geofenceBoundaries) {
+            const poiColors = {
+                'hotel': { color: '#ef4444', fillColor: '#ef4444', fillOpacity: 0.2 },
+                'airport': { color: '#3b82f6', fillColor: '#3b82f6', fillOpacity: 0.2 },
+                'mall': { color: '#10b981', fillColor: '#10b981', fillOpacity: 0.2 }
+            };
+
+            geofenceBoundaries.forEach(boundary => {
+                const boundaryData = boundary.boundary;
+                const poiType = boundary.poi_type;
+                const isPrimary = boundary.is_primary;
+                let style = poiColors[poiType] || { color: '#6b7280', fillColor: '#6b7280', fillOpacity: 0.2 };
+                
+                if (isPrimary) {
+                    style = { color: '#10b981', fillColor: '#10b981', fillOpacity: 0.3, weight: 3 };
+                }
+
+                if (boundaryData.type === 'polygon' && boundaryData.coordinates) {
+                    boundaryData.coordinates.forEach(ring => {
+                        const latLngs = ring.map(coord => [coord[0], coord[1]]);
+                        const polygon = L.polygon(latLngs, {
+                            ...style,
+                            popup: `<b>${boundary.poi_name}</b><br>${boundary.poi_type}`
+                        }).addTo(map);
+                        geofenceLayers.push(polygon);
+                    });
+                }
+
+                if (boundary.center) {
+                    const poiIcon = L.icon({
+                        iconUrl: `https://raw.githubusercontent.com/pointhi/leaflet-color-markers/master/img/marker-icon-2x-${poiType === 'hotel' ? 'red' : poiType === 'airport' ? 'blue' : 'green'}.png`,
+                        iconSize: [25, 41],
+                        iconAnchor: [12, 41]
+                    });
+                    const poiMarker = L.marker([boundary.center.lat, boundary.center.lon], { icon: poiIcon }).addTo(map);
+                    poiMarker.bindPopup(`<b>${boundary.poi_name}</b><br>${boundary.poi_type}`);
+                    geofenceLayers.push(poiMarker);
+                }
+            });
+
+            if (geofenceLayers.length > 0) {
+                const group = new L.featureGroup(geofenceLayers);
+                map.fitBounds(group.getBounds().pad(0.1));
+            }
+        }
+
+        // Clear map
+        function clearMap() {
+            if (marker) {
+                map.removeLayer(marker);
+                marker = null;
+            }
+            if (clickMarker) {
+                map.removeLayer(clickMarker);
+                clickMarker = null;
+            }
+            geofenceLayers.forEach(layer => {
+                if (map.hasLayer(layer)) {
+                    map.removeLayer(layer);
+                }
+            });
+            geofenceLayers = [];
+            map.setView([28.6139, 77.2090], 13);
+            statusText.textContent = 'Ready to analyze location';
+            statusIcon.classList.remove('active');
+            geofenceResult.style.display = 'none';
+            poiPanel.style.display = 'none';
+            clearMapBtn.disabled = true;
+            manualLatInput.value = '';
+            manualLonInput.value = '';
+            hideError();
+        }
+
+        // Error handling
+        function showError(message) {
+            errorMessage.textContent = message;
+            errorMessage.classList.add('show');
+        }
+
+        function hideError() {
+            errorMessage.classList.remove('show');
         }
 
         // Event listeners
         getLocationBtn.addEventListener('click', getLocation);
         clearMapBtn.addEventListener('click', clearMap);
         useManualBtn.addEventListener('click', useManualLocation);
-
-        // Allow Enter key to submit manual coordinates
         manualLatInput.addEventListener('keypress', (e) => {
-            if (e.key === 'Enter') {
-                useManualLocation();
-            }
+            if (e.key === 'Enter') useManualLocation();
         });
-
         manualLonInput.addEventListener('keypress', (e) => {
-            if (e.key === 'Enter') {
-                useManualLocation();
-            }
+            if (e.key === 'Enter') useManualLocation();
         });
     </script>
 </body>
 </html>
-
