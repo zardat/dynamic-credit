@@ -147,8 +147,12 @@ def project_geometry_to_metric(geometry: Dict, target_epsg: int = 3857) -> Dict:
     elif geom_type == "polygon":
         coords = geometry.get("coordinates", [])
         if coords:
+            # normalize_poi_geometry returns the ring directly ([[lon, lat], ...]);
+            # tolerate GeoJSON-style [ring] as well.
+            ring = coords[0] if isinstance(coords[0][0], (list, tuple)) else coords
+
             projected_coords = []
-            for coord in coords[0]:  # Outer ring
+            for coord in ring:  # Outer ring
                 x, y = transformer.transform(coord[0], coord[1])
                 projected_coords.append([x, y])
             

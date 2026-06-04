@@ -87,8 +87,8 @@ async def discover_pois(lat: float, lon: float, radius: int = DISCOVERY_RADIUS, 
         async with httpx.AsyncClient(timeout=30.0) as client:
             response = await client.post(
                 OVERPASS_API_URL,
-                content=query,
-                headers={"Content-Type": "text/plain"}
+                data={"data": query},
+                headers={"User-Agent": "GeoSmart-Credit-Enablement/1.0"}
             )
             logger.info(f"Overpass API response status: {response.status_code}")
             logger.info(f"Response headers: {dict(response.headers)}")
@@ -146,7 +146,7 @@ async def discover_pois(lat: float, lon: float, radius: int = DISCOVERY_RADIUS, 
                 "request": {
                     "url": OVERPASS_API_URL,
                     "method": "POST",
-                    "headers": {"Content-Type": "text/plain"},
+                    "headers": {"User-Agent": "GeoSmart-Credit-Enablement/1.0"},
                     "query": query,
                     "query_length": len(query)
                 },
