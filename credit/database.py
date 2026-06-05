@@ -34,7 +34,7 @@ def now_naive() -> datetime:
 # Each profile is tuned to land in a specific decision branch.
 DEMO_USERS = [
     {
-        "customer_id": "CUST001", "name": "Aarav Sharma", "email_env": "DEMO_USER_EMAIL",
+        "customer_id": "CUST001", "name": "Aarav Sharma",
         "email": "aarav@example.com", "credit_score": 760, "annual_income": 1_800_000,
         "credit_limit": 150_000, "target_util": 0.27, "tenure_days": 820,
         "recent_spend": 52_000, "recent_payments": 44_000, "mall_heavy": True,
@@ -141,7 +141,9 @@ def seed_demo_data() -> None:
         now = now_naive()
 
         for cfg in DEMO_USERS:
-            email = os.getenv(cfg["email_env"], cfg["email"]) if cfg.get("email_env") else cfg["email"]
+            # Route every demo user to DEMO_USER_EMAIL when configured (so evaluating
+            # any customer emails you); otherwise fall back to the placeholder address.
+            email = os.getenv("DEMO_USER_EMAIL") or cfg["email"]
             session.add(User(
                 customer_id=cfg["customer_id"], name=cfg["name"], email=email,
                 credit_score=cfg["credit_score"], annual_income=float(cfg["annual_income"]),
