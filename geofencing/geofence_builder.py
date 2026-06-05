@@ -1,6 +1,7 @@
 """
 Geofence Builder Module - Constructs geofences according to policy rules
 """
+from math import radians, cos
 from typing import Dict, Optional
 from shapely.geometry import Point, Polygon
 import logging
@@ -11,19 +12,21 @@ logger = logging.getLogger(__name__)
 HOTEL_BUFFER_METERS = 50  # 50-meter buffer for hotels
 
 
-def build_geofence(poi: Dict, normalized_geom: Dict) -> Optional[Dict]:
+def build_geofence(poi: Dict, normalized_geom: Dict, boundary_buffer: int = 0) -> Optional[Dict]:
     """
     Build geofence according to policy rules.
-    
+
     Policy:
     - Hotel: 50-meter buffer around point/building
     - Airport: Exact boundary (no buffer)
     - Mall: Exact boundary (no buffer)
-    
+
     Args:
         poi: POI dictionary with type and metadata
         normalized_geom: Normalized geometry from geometry_processor
-        
+        boundary_buffer: Extra meters to expand the final geofence outward
+            (e.g. for GPS-jitter tolerance during live tracking). 0 = no expansion.
+
     Returns:
         Geofence dictionary with projected geometry
     """
@@ -49,15 +52,53 @@ def build_geofence(poi: Dict, normalized_geom: Dict) -> Optional[Dict]:
     if poi_type == "hotel":
         # Buffer-based geofence: 50 meters
         logger.info(f"  → Building buffer geofence for hotel (50m buffer)")
-        return _build_buffer_geofence(base_geom, HOTEL_BUFFER_METERS, poi)
-    
+        geofence = _build_buffer_geofence(base_geom, HOTEL_BUFFER_METERS, poi)
+
     elif poi_type in ["airport", "mall"]:
         # Exact boundary geofence
         logger.info(f"  → Building exact boundary geofence for {poi_type}")
-        return _build_exact_geofence(base_geom, poi)
-    
-    logger.warning(f"  ✗ Unknown POI type: {poi_type}")
-    return None
+        geofence = _build_exact_geofence(base_geom, poi)
+
+    else:
+        logger.warning(f"  ✗ Unknown POI type: {poi_type}")
+        return None
+
+    # Optional outward expansion (e.g. GPS-jitter tolerance for live tracking)
+    if geofence and boundary_buffer > 0:
+        geofence = _expand_geofence(geofence, boundary_buffer, poi)
+
+    return geofence
+
+
+def _expand_geofence(geofence: Dict, boundary_buffer: int, poi: Dict) -> Dict:
+    """
+    Expand a geofence's boundary outward by `boundary_buffer` meters.
+
+    Geometry is in Web Mercator (EPSG:3857), which inflates distances by
+    ~1/cos(latitude). We divide by cos(lat) so the expansion is ~true meters
+    on the ground rather than over-expanded projected units.
+    """
+    try:
+        geom = geofence.get("geofence_geometry")
+        if geom is None:
+            return geofence
+
+        lat = (poi.get("center") or {}).get("lat", 0.0)
+        scale = cos(radians(lat)) or 1.0  # guard against the (impossible) pole case
+        expand_units = boundary_buffer / scale
+
+        expanded = geom.buffer(expand_units)
+        if not expanded.is_valid:
+            expanded = expanded.buffer(0)
+
+        geofence["geofence_geometry"] = expanded
+        geofence["boundary_buffer_meters"] = boundary_buffer
+        logger.info(f"  ✓ Expanded geofence outward by {boundary_buffer}m "
+                    f"({expand_units:.1f} projected units at lat {lat:.4f})")
+        return geofence
+    except Exception as e:
+        logger.error(f"Error expanding geofence for POI {poi.get('id')}: {e}")
+        return geofence
 
 
 def _build_buffer_geofence(base_geom, buffer_meters: float, poi: Dict) -> Dict:

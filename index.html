@@ -262,6 +262,78 @@
             50% { opacity: .55; }
         }
 
+        /* ── Live tracking controls ── */
+        .btn-tracking {
+            background: var(--danger);
+            box-shadow: 0 6px 14px -6px rgba(217, 45, 32, .55);
+        }
+
+        .btn-tracking:hover { background: #b42318; }
+
+        .track-settings {
+            display: flex;
+            gap: 16px;
+            margin-top: 12px;
+            flex-wrap: wrap;
+        }
+
+        .track-settings label {
+            font-size: 12px;
+            color: var(--text-muted);
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .track-settings input {
+            width: 56px;
+            padding: 6px 8px;
+            border: 1px solid var(--border-strong);
+            border-radius: var(--radius-sm);
+            font-size: 13px;
+            background: var(--surface-2);
+            text-align: center;
+        }
+
+        .track-settings input:focus {
+            outline: none;
+            background: #fff;
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px rgba(50, 87, 240, .12);
+        }
+
+        .dwell-wrap {
+            display: flex;
+            align-items: center;
+            gap: 9px;
+            margin-left: auto;
+        }
+
+        .dwell-bar {
+            width: 120px;
+            height: 7px;
+            background: var(--border);
+            border-radius: 999px;
+            overflow: hidden;
+        }
+
+        .dwell-fill {
+            height: 100%;
+            width: 0%;
+            background: var(--accent);
+            border-radius: 999px;
+            transition: width .3s ease;
+        }
+
+        .dwell-fill.ready { background: var(--success); }
+
+        .dwell-text {
+            font-size: 12px;
+            color: var(--text-muted);
+            font-variant-numeric: tabular-nums;
+            white-space: nowrap;
+        }
+
         /* ── Sidebar ── */
         .sidebar {
             display: flex;
@@ -551,6 +623,27 @@
         .chip b { color: var(--text); font-weight: 700; }
         .chip i { font-style: normal; color: var(--text-soft); margin-left: 2px; }
 
+        /* Risk band chips */
+        .chip.risk-low    { background: var(--success-soft); border-color: var(--success-border); }
+        .chip.risk-low b,    .chip.risk-low i    { color: var(--success); }
+        .chip.risk-medium { background: var(--warn-soft); border-color: var(--warn-border); }
+        .chip.risk-medium b, .chip.risk-medium i { color: var(--warn); }
+        .chip.risk-high   { background: var(--danger-soft); border-color: var(--danger-border); }
+        .chip.risk-high b,   .chip.risk-high i   { color: var(--danger); }
+
+        /* Read-only customer profile */
+        .profile-head {
+            font-size: 13px;
+            color: var(--text-muted);
+            margin-bottom: 4px;
+        }
+        .profile-head b { color: var(--text); }
+        .profile-note {
+            font-size: 11.5px;
+            color: var(--text-soft);
+            margin-top: 10px;
+        }
+
         .reasoning { margin-bottom: 4px; }
 
         .reasoning-title {
@@ -688,13 +781,18 @@
                 <div class="map-header">
                     <h2>Location Analysis</h2>
                     <div class="location-controls">
-                        <button id="getLocationBtn" class="btn btn-primary">📍 Get Location</button>
+                        <button id="trackBtn" class="btn btn-primary">▶ Start Live Tracking</button>
+                        <button id="getLocationBtn" class="btn btn-secondary">📍 Get Location</button>
                         <button id="clearMapBtn" class="btn btn-secondary" disabled>Clear</button>
                         <div class="coord-inputs">
                             <input type="number" id="manualLat" placeholder="Lat" step="any" min="-90" max="90">
                             <input type="number" id="manualLon" placeholder="Lon" step="any" min="-180" max="180">
                             <button id="useManualBtn" class="btn btn-secondary">Use</button>
                         </div>
+                    </div>
+                    <div class="track-settings">
+                        <label>Poll every <input type="number" id="pollSeconds" value="5" min="1" max="120"> s</label>
+                        <label>Dwell for <input type="number" id="dwellSeconds" value="30" min="3" max="600"> s</label>
                     </div>
                 </div>
                 <div class="map-container">
@@ -703,6 +801,10 @@
                 <div class="status-bar">
                     <span class="status-dot" id="statusIcon"></span>
                     <span id="statusText">Ready to analyze location</span>
+                    <div class="dwell-wrap" id="dwellWrap" style="display: none;">
+                        <div class="dwell-bar"><div class="dwell-fill" id="dwellFill"></div></div>
+                        <span class="dwell-text" id="dwellText">0:00 / 0:30</span>
+                    </div>
                 </div>
             </div>
 
@@ -721,39 +823,20 @@
                     </div>
                 </div>
 
-                <!-- Customer Metrics -->
+                <!-- Customer -->
                 <div class="panel">
                     <div class="panel-header">
-                        <h2>Customer Metrics</h2>
+                        <h2>Customer</h2>
                     </div>
                     <div class="panel-content">
-                        <form class="metrics-form" id="customerMetricsForm">
+                        <div class="metrics-form">
                             <div class="form-group">
-                                <label>Customer ID</label>
-                                <input type="text" id="customerId" placeholder="Enter customer ID" required>
+                                <label>Select customer</label>
+                                <select id="customerSelect"></select>
                             </div>
-                            <div class="form-row">
-                                <div class="form-group">
-                                    <label>Credit Score</label>
-                                    <input type="number" id="creditScore" placeholder="750" min="300" max="850" required>
-                                </div>
-                                <div class="form-group">
-                                    <label>Current Limit (₹)</label>
-                                    <input type="number" id="currentLimit" placeholder="150000" min="0" required>
-                                </div>
-                            </div>
-                            <div class="form-row">
-                                <div class="form-group">
-                                    <label>Current Spend (₹)</label>
-                                    <input type="number" id="currentSpend" placeholder="60000" min="0" required>
-                                </div>
-                                <div class="form-group">
-                                    <label>Utilization %</label>
-                                    <input type="number" id="utilization" placeholder="40" min="0" max="100" readonly>
-                                </div>
-                            </div>
+                            <div id="customerProfile" style="display: none;"></div>
                             <button type="button" id="evaluateCreditBtn" class="btn btn-submit">Evaluate Credit</button>
-                        </form>
+                        </div>
                     </div>
                 </div>
 
@@ -791,15 +874,31 @@
         let map = null;
         let marker = null;
         let clickMarker = null;
+        let liveMarker = null;
         let geofenceLayers = [];
         let lastMerchantType = null;
         let lastInsideGeofence = false;
         const API_BASE_URL = window.location.origin;
 
+        // ── Live-tracking state ──
+        const STATIONARY_RADIUS_M = 50;   // jitter tolerance: stay within this to keep dwelling
+        const BOUNDARY_BUFFER_M = 50;     // outward boundary expansion sent on auto-trigger
+        let tracking = false;
+        let pollTimer = null;
+        let dwellAnchor = null;           // { lat, lon }
+        let dwellStartTs = null;          // ms timestamp the current dwell began
+        let triggeredForAnchor = false;   // cooldown: already fired for the current anchor
+
         // DOM Elements
         const getLocationBtn = document.getElementById('getLocationBtn');
         const clearMapBtn = document.getElementById('clearMapBtn');
         const useManualBtn = document.getElementById('useManualBtn');
+        const trackBtn = document.getElementById('trackBtn');
+        const pollSecondsInput = document.getElementById('pollSeconds');
+        const dwellSecondsInput = document.getElementById('dwellSeconds');
+        const dwellWrap = document.getElementById('dwellWrap');
+        const dwellFill = document.getElementById('dwellFill');
+        const dwellText = document.getElementById('dwellText');
         const manualLatInput = document.getElementById('manualLat');
         const manualLonInput = document.getElementById('manualLon');
         const statusText = document.getElementById('statusText');
@@ -808,10 +907,8 @@
         const geofenceResult = document.getElementById('geofenceResult');
         const poiPanel = document.getElementById('poiPanel');
         const poiList = document.getElementById('poiList');
-        const customerMetricsForm = document.getElementById('customerMetricsForm');
-        const currentSpendInput = document.getElementById('currentSpend');
-        const currentLimitInput = document.getElementById('currentLimit');
-        const utilizationInput = document.getElementById('utilization');
+        const customerSelect = document.getElementById('customerSelect');
+        const customerProfile = document.getElementById('customerProfile');
         const evaluateCreditBtn = document.getElementById('evaluateCreditBtn');
         const creditPanel = document.getElementById('creditPanel');
         const creditResult = document.getElementById('creditResult');
@@ -872,39 +969,6 @@
 
         initMap();
 
-        // Pre-fill the customer metrics form from the seeded demo user
-        (async function prefillCustomer() {
-            try {
-                const response = await fetch(`${API_BASE_URL}/api/credit/user`);
-                if (!response.ok) return;
-                const user = await response.json();
-                document.getElementById('customerId').value = user.customer_id;
-                document.getElementById('creditScore').value = user.credit_score;
-                document.getElementById('currentLimit').value = user.current_limit;
-                document.getElementById('currentSpend').value = user.current_spend;
-                updateUtilization();
-            } catch (err) {
-                console.warn('Could not pre-fill customer metrics:', err);
-            }
-        })();
-
-        // Calculate utilization
-        function updateUtilization() {
-            const spend = parseFloat(currentSpendInput.value) || 0;
-            const limit = parseFloat(currentLimitInput.value) || 0;
-            if (limit > 0) {
-                utilizationInput.value = ((spend / limit) * 100).toFixed(1);
-            } else {
-                utilizationInput.value = '';
-            }
-        }
-
-        currentSpendInput.addEventListener('input', updateUtilization);
-        currentLimitInput.addEventListener('input', updateUtilization);
-
-        // Prevent the form from submitting/reloading the page
-        customerMetricsForm.addEventListener('submit', (e) => e.preventDefault());
-
         // Currency formatter (INR)
         const inrFormatter = new Intl.NumberFormat('en-IN', {
             style: 'currency',
@@ -912,26 +976,74 @@
             maximumFractionDigits: 0
         });
 
+        // Populate the customer selector and load the first profile
+        (async function loadUsers() {
+            try {
+                const response = await fetch(`${API_BASE_URL}/api/credit/users`);
+                if (!response.ok) return;
+                const users = await response.json();
+                customerSelect.innerHTML = users.map(u =>
+                    `<option value="${u.customer_id}">${u.name} (${u.customer_id})</option>`
+                ).join('');
+                if (users.length) loadProfile(users[0].customer_id);
+            } catch (err) {
+                console.warn('Could not load customers:', err);
+            }
+        })();
+
+        customerSelect.addEventListener('change', () => loadProfile(customerSelect.value));
+
+        // Fetch and render a customer's profile + server-derived KPIs (read-only)
+        async function loadProfile(customerId) {
+            try {
+                const response = await fetch(`${API_BASE_URL}/api/credit/user/${customerId}`);
+                if (!response.ok) return;
+                const p = await response.json();
+                const f = p.features || {};
+                customerProfile.style.display = 'block';
+                customerProfile.innerHTML = `
+                    <div class="profile-head">
+                        Score <b>${p.credit_score}</b> · Limit <b>${inrFormatter.format(p.credit_limit)}</b>
+                        · Income <b>${inrFormatter.format(p.annual_income)}</b>
+                    </div>
+                    <div class="stats-grid">
+                        <div class="stat-item">
+                            <div class="stat-value">${f.utilization ?? '—'}%</div>
+                            <div class="stat-label">Utilization (${f.utilization_band ?? '—'})</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-value">${f.repayment_ratio ?? '—'}</div>
+                            <div class="stat-label">Repayment ratio (90d)</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-value">${inrFormatter.format(f.spend_30d ?? 0)}</div>
+                            <div class="stat-label">Spend (30d)</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-value">${f.hotspot_visits_30d ?? 0}</div>
+                            <div class="stat-label">Hotspot visits (30d)</div>
+                        </div>
+                    </div>
+                    <div class="profile-note">KPIs derived server-side from transaction history</div>
+                `;
+            } catch (err) {
+                console.warn('Could not load profile:', err);
+            }
+        }
+
         // Evaluate credit
         evaluateCreditBtn.addEventListener('click', evaluateCredit);
 
         async function evaluateCredit() {
-            const customerId = document.getElementById('customerId').value;
-            const creditScore = parseInt(document.getElementById('creditScore').value);
-            const currentLimit = parseFloat(document.getElementById('currentLimit').value);
-            const currentSpend = parseFloat(document.getElementById('currentSpend').value);
-
-            if (!customerId || isNaN(creditScore) || isNaN(currentLimit) || isNaN(currentSpend)) {
-                showError('Please fill in all customer metrics before evaluating credit.');
+            const customerId = customerSelect.value;
+            if (!customerId) {
+                showError('Please select a customer before evaluating credit.');
                 return;
             }
             hideError();
 
             const payload = {
                 customer_id: customerId,
-                credit_score: creditScore,
-                current_limit: currentLimit,
-                current_spend: currentSpend,
                 merchant_type: lastMerchantType,
                 inside_geofence: lastInsideGeofence
             };
@@ -971,6 +1083,7 @@
         function displayCreditResult(result) {
             const d = result.decision;
             const kpis = result.kpis;
+            const risk = result.risk || {};
             const email = result.email;
 
             let actionClass, badge;
@@ -1009,6 +1122,17 @@
 
             const reasoningHtml = (result.reasoning || []).map(r => `<li>${r}</li>`).join('');
 
+            const riskChip = risk.risk_band
+                ? `<span class="chip risk-${risk.risk_band}">Risk <b>${risk.risk_score}</b> <i>${risk.risk_band}</i></span>`
+                : '';
+
+            const reasonCodesHtml = (risk.reason_codes && risk.reason_codes.length)
+                ? `<div class="reasoning" style="margin-top: 12px;">
+                       <div class="reasoning-title">Risk drivers${risk.model ? ` · ${risk.model}` : ''}</div>
+                       <ul>${risk.reason_codes.map(rc => `<li>${rc}</li>`).join('')}</ul>
+                   </div>`
+                : '';
+
             const emailModeLabel = email.mode === 'smtp'
                 ? `📧 Email sent · ${email.to}`
                 : `📧 Simulated email preview · ${email.to}`;
@@ -1023,6 +1147,7 @@
                     ${amountsHtml}
                     <div class="decision-sub">${result.customer_name} · ${result.message}</div>
                     <div class="chips">
+                        ${riskChip}
                         <span class="chip">Utilization <b>${kpis.utilization}%</b> <i>${kpis.utilization_band}</i></span>
                         <span class="chip">Score <b>${kpis.credit_score}</b> <i>${kpis.score_band}</i></span>
                         ${merchantChip}
@@ -1031,6 +1156,7 @@
                         <div class="reasoning-title">Why this decision</div>
                         <ul>${reasoningHtml}</ul>
                     </div>
+                    ${reasonCodesHtml}
                     <details class="email-block">
                         <summary>${emailModeLabel}</summary>
                         <div class="email-meta">Subject: ${email.subject}</div>
@@ -1112,6 +1238,181 @@
             evaluateGeofence(lat, lon);
         }
 
+        // ──────────────────────────────────────────────────────────────
+        //  Live tracking + dwell detection
+        // ──────────────────────────────────────────────────────────────
+
+        function haversineMeters(lat1, lon1, lat2, lon2) {
+            const R = 6371000; // Earth radius (m)
+            const toRad = (d) => d * Math.PI / 180;
+            const dLat = toRad(lat2 - lat1);
+            const dLon = toRad(lon2 - lon1);
+            const a = Math.sin(dLat / 2) ** 2 +
+                      Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLon / 2) ** 2;
+            return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+        }
+
+        function formatMMSS(totalSeconds) {
+            const s = Math.max(0, Math.floor(totalSeconds));
+            return `${Math.floor(s / 60)}:${(s % 60).toString().padStart(2, '0')}`;
+        }
+
+        function getPollSeconds() {
+            const v = parseInt(pollSecondsInput.value, 10);
+            return (isNaN(v) || v < 1) ? 5 : v;
+        }
+
+        function getDwellSeconds() {
+            const v = parseInt(dwellSecondsInput.value, 10);
+            return (isNaN(v) || v < 3) ? 30 : v;
+        }
+
+        // Blue dot that follows the live position (distinct from the red pin)
+        function updateLiveMarker(lat, lon) {
+            if (!liveMarker) {
+                liveMarker = L.circleMarker([lat, lon], {
+                    radius: 8, color: '#3257f0', weight: 3,
+                    fillColor: '#3257f0', fillOpacity: 0.5
+                }).addTo(map);
+                liveMarker.bindTooltip('You (live)');
+                map.setView([lat, lon], 16);
+            } else {
+                liveMarker.setLatLng([lat, lon]);
+            }
+        }
+
+        function resetDwell(lat, lon, now) {
+            dwellAnchor = { lat, lon };
+            dwellStartTs = now;
+            triggeredForAnchor = false;
+        }
+
+        // The user has left the previous spot — its geofence result is no longer
+        // valid, so clear the stale "inside" context (panel, map layers, credit inputs).
+        function resetGeofenceContext() {
+            lastInsideGeofence = false;
+            lastMerchantType = null;
+            geofenceLayers.forEach(layer => {
+                if (map.hasLayer(layer)) map.removeLayer(layer);
+            });
+            geofenceLayers = [];
+            poiPanel.style.display = 'none';
+            geofenceResult.className = 'empty-state';
+            geofenceResult.style.display = 'block';
+            geofenceResult.innerHTML = `
+                <div class="empty-state-icon">🚶</div>
+                <div class="empty-state-text">Moved — waiting for the next dwell to re-check</div>
+            `;
+        }
+
+        function updateDwellUI(elapsed, dwellSeconds) {
+            dwellWrap.style.display = 'flex';
+            const pct = Math.min(100, (elapsed / dwellSeconds) * 100);
+            dwellFill.style.width = pct + '%';
+            dwellFill.classList.toggle('ready', pct >= 100);
+            dwellText.textContent = `${formatMMSS(elapsed)} / ${formatMMSS(dwellSeconds)}`;
+        }
+
+        // Core dwell algorithm — runs every poll tick
+        function onPoll(lat, lon) {
+            updateLiveMarker(lat, lon);
+            const dwellSeconds = getDwellSeconds();
+            const now = Date.now();
+
+            if (!dwellAnchor) {
+                resetDwell(lat, lon, now);
+                updateDwellUI(0, dwellSeconds);
+                statusText.textContent = `Tracking · anchored at ${lat.toFixed(4)}, ${lon.toFixed(4)}`;
+                return;
+            }
+
+            const dist = haversineMeters(dwellAnchor.lat, dwellAnchor.lon, lat, lon);
+
+            if (dist <= STATIONARY_RADIUS_M) {
+                // Still within the same spot → keep accumulating dwell time
+                const elapsed = (now - dwellStartTs) / 1000;
+                updateDwellUI(elapsed, dwellSeconds);
+
+                if (elapsed >= dwellSeconds && !triggeredForAnchor) {
+                    triggeredForAnchor = true;
+                    statusText.textContent = 'Dwell detected — checking hotspots…';
+                    updateMap(lat, lon); // drop the red pin at the dwell location
+                    evaluateGeofence(lat, lon, BOUNDARY_BUFFER_M);
+                } else if (triggeredForAnchor) {
+                    statusText.textContent = 'Stationary here · already evaluated (move to re-check)';
+                } else {
+                    statusText.textContent = `Stationary ${formatMMSS(elapsed)} / ${formatMMSS(dwellSeconds)}`;
+                }
+            } else {
+                // Moved beyond the radius → start a fresh dwell window (cooldown released)
+                resetDwell(lat, lon, now);
+                updateDwellUI(0, dwellSeconds);
+                // Drop the stale "inside" result from the spot we just left
+                if (lastInsideGeofence || geofenceLayers.length > 0) {
+                    resetGeofenceContext();
+                }
+                statusText.textContent = `Moved · re-anchored at ${lat.toFixed(4)}, ${lon.toFixed(4)}`;
+            }
+        }
+
+        function pollOnce() {
+            if (!navigator.geolocation) return;
+            navigator.geolocation.getCurrentPosition(
+                (pos) => onPoll(pos.coords.latitude, pos.coords.longitude),
+                (err) => {
+                    if (err.code === err.PERMISSION_DENIED) {
+                        showError('Location permission denied. You can still pin a location manually below.');
+                        stopTracking();
+                        return;
+                    }
+                    // Don't reset dwell on a single failed read — just note it
+                    console.warn('Poll geolocation error:', err.message);
+                    statusText.textContent = `Tracking · location unavailable (${err.message})`;
+                },
+                { enableHighAccuracy: true, timeout: 8000, maximumAge: 0 }
+            );
+        }
+
+        function startTracking() {
+            if (!navigator.geolocation) {
+                showError('Geolocation is not supported by your browser.');
+                return;
+            }
+            if (tracking) return;
+            tracking = true;
+            dwellAnchor = null;
+            dwellStartTs = null;
+            triggeredForAnchor = false;
+            trackBtn.textContent = '⏹ Stop Live Tracking';
+            trackBtn.classList.remove('btn-primary');
+            trackBtn.classList.add('btn-tracking');
+            statusIcon.classList.add('active');
+            statusText.textContent = 'Live tracking started — acquiring location…';
+            clearMapBtn.disabled = false;
+            pollOnce(); // immediate first read (also surfaces the permission prompt)
+            pollTimer = setInterval(pollOnce, getPollSeconds() * 1000);
+        }
+
+        function stopTracking() {
+            tracking = false;
+            if (pollTimer) { clearInterval(pollTimer); pollTimer = null; }
+            dwellAnchor = null;
+            dwellStartTs = null;
+            triggeredForAnchor = false;
+            trackBtn.textContent = '▶ Start Live Tracking';
+            trackBtn.classList.add('btn-primary');
+            trackBtn.classList.remove('btn-tracking');
+            statusIcon.classList.remove('active');
+            statusText.textContent = 'Live tracking stopped';
+            dwellWrap.style.display = 'none';
+            dwellFill.style.width = '0%';
+            dwellFill.classList.remove('ready');
+        }
+
+        function toggleTracking() {
+            tracking ? stopTracking() : startTracking();
+        }
+
         // Update map
         function updateMap(lat, lng) {
             map.setView([lat, lng], 15);
@@ -1137,7 +1438,7 @@
         }
 
         // Evaluate geofence
-        async function evaluateGeofence(lat, lng) {
+        async function evaluateGeofence(lat, lng, boundaryBuffer = 0) {
             statusText.textContent = 'Analyzing geofences...';
 
             // Clear previous geofences
@@ -1148,16 +1449,18 @@
             });
             geofenceLayers = [];
 
+            const requestBody = { lat, lon: lng, discovery_radius: 1000, boundary_buffer: boundaryBuffer };
+
             // Log to console (for debugging)
             console.log('='.repeat(80));
             console.log('🌐 API REQUEST: /api/geofence/evaluate');
-            console.log('Request:', { lat, lon: lng, discovery_radius: 1000 });
+            console.log('Request:', requestBody);
 
             try {
                 const response = await fetch(`${API_BASE_URL}/api/geofence/evaluate`, {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ lat, lon: lng, discovery_radius: 1000 })
+                    body: JSON.stringify(requestBody)
                 });
 
                 console.log('Response status:', response.status);
@@ -1306,6 +1609,10 @@
                 map.removeLayer(clickMarker);
                 clickMarker = null;
             }
+            if (liveMarker) {
+                map.removeLayer(liveMarker);
+                liveMarker = null;
+            }
             geofenceLayers.forEach(layer => {
                 if (map.hasLayer(layer)) {
                     map.removeLayer(layer);
@@ -1342,12 +1649,24 @@
         getLocationBtn.addEventListener('click', getLocation);
         clearMapBtn.addEventListener('click', clearMap);
         useManualBtn.addEventListener('click', useManualLocation);
+        trackBtn.addEventListener('click', toggleTracking);
         manualLatInput.addEventListener('keypress', (e) => {
             if (e.key === 'Enter') useManualLocation();
         });
         manualLonInput.addEventListener('keypress', (e) => {
             if (e.key === 'Enter') useManualLocation();
         });
+        // Apply a new poll interval immediately while tracking
+        pollSecondsInput.addEventListener('change', () => {
+            if (tracking && pollTimer) {
+                clearInterval(pollTimer);
+                pollTimer = setInterval(pollOnce, getPollSeconds() * 1000);
+            }
+        });
+
+        // On landing: request permission and begin live tracking automatically.
+        // If the user denies, pollOnce() stops tracking and they can pin manually.
+        startTracking();
     </script>
 </body>
 </html>

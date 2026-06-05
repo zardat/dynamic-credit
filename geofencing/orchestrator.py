@@ -14,7 +14,8 @@ logger = logging.getLogger(__name__)
 async def process_location_and_geofence(
     user_lat: float,
     user_lon: float,
-    discovery_radius: int = 1000
+    discovery_radius: int = 1000,
+    boundary_buffer: int = 0
 ) -> Dict:
     """
     Complete geofencing pipeline:
@@ -117,7 +118,7 @@ async def process_location_and_geofence(
                 logger.info(f"  → Step 6: Calling build_geofence() for {poi.get('name', 'Unnamed')} (type: {poi.get('type')})")
                 logger.info(f"     Projected geometry: {projected}")
                 logger.info(f"     POI type: {poi.get('type')}, POI data: {poi}")
-                geofence = build_geofence(poi, projected)
+                geofence = build_geofence(poi, projected, boundary_buffer=boundary_buffer)
                 
                 if geofence:
                     logger.info(f"  ✓ Geofence constructed: type={geofence.get('type')}, strategy={poi.get('type')}")

@@ -13,22 +13,55 @@ class Base(DeclarativeBase):
     pass
 
 
-class DummyUser(Base):
+class User(Base):
     """
-    A single synthetic customer used for the Version 1 demo.
+    A synthetic customer.
 
-    The credit form pre-fills from this record, and decisions are evaluated
-    against the latest values stored here.
+    `credit_score` and `annual_income` are EXOGENOUS inputs (a bureau score +
+    KYC), not derived from spend. Behavioural KPIs (utilization, velocity, etc.)
+    are computed server-side from this user's transactions — see feature_engine.
     """
-    __tablename__ = "dummy_users"
+    __tablename__ = "users"
 
     id: Mapped[int] = mapped_column(primary_key=True, autoincrement=True)
     customer_id: Mapped[str] = mapped_column(String, unique=True, index=True)
     name: Mapped[str]
     email: Mapped[str]
     credit_score: Mapped[int]
-    current_limit: Mapped[float]
-    current_spend: Mapped[float]
+    annual_income: Mapped[float]
+    credit_limit: Mapped[float]
+    account_open_date: Mapped[datetime]
+    status: Mapped[str] = mapped_column(String, default="active")
+
+
+class Transaction(Base):
+    """A single card transaction (purchase or payment) for a user."""
+    __tablename__ = "transactions"
+
+    id: Mapped[int] = mapped_column(primary_key=True, autoincrement=True)
+    customer_id: Mapped[str] = mapped_column(String, index=True)
+    ts: Mapped[datetime] = mapped_column(index=True)
+    amount: Mapped[float]
+    type: Mapped[str] = mapped_column(String)  # 'purchase' | 'payment'
+    merchant_category: Mapped[Optional[str]] = mapped_column(String, nullable=True)
+    status: Mapped[str] = mapped_column(String, default="posted")
+
+
+class LocationEvent(Base):
+    """
+    A recorded dwell/location event. Seeded with history and (optionally) written
+    live by the dwell tracker. Used to derive hotspot-visit frequency features.
+    """
+    __tablename__ = "location_events"
+
+    id: Mapped[int] = mapped_column(primary_key=True, autoincrement=True)
+    customer_id: Mapped[str] = mapped_column(String, index=True)
+    ts: Mapped[datetime] = mapped_column(index=True)
+    lat: Mapped[float]
+    lon: Mapped[float]
+    dwell_seconds: Mapped[int] = mapped_column(default=0)
+    matched_poi_type: Mapped[Optional[str]] = mapped_column(String, nullable=True)
+    matched_poi_name: Mapped[Optional[str]] = mapped_column(String, nullable=True)
 
 
 class DecisionLog(Base):
@@ -45,6 +78,12 @@ class DecisionLog(Base):
     current_limit: Mapped[float]
     recommended_limit: Mapped[float]
     change_pct: Mapped[float]
+    # Robustness / reproducibility additions
+    ruleset_version: Mapped[str] = mapped_column(String, default="")
+    risk_score: Mapped[float] = mapped_column(default=0.0)
+    risk_band: Mapped[str] = mapped_column(String, default="")
+    features_json: Mapped[str] = mapped_column(String, default="{}")
+    arm: Mapped[str] = mapped_column(String, default="champion")
     created_at: Mapped[datetime] = mapped_column(
         default=lambda: datetime.now(timezone.utc)
     )
